@@ -147,12 +147,13 @@ body{background:radial-gradient(ellipse at 10% -10%,#20465a 0,transparent 38%),r
 .research-final{background:#f4f8fb;color:#18364b;border-radius:15px;margin:22px 0;padding:clamp(17px,3vw,34px);font:16px/1.6 "Microsoft YaHei",sans-serif;text-align:left}
 .research-final h3{font-size:clamp(23px,2.5vw,34px);line-height:1.25;margin:0 0 8px;color:#10364d}.research-final h4{font-size:21px;margin:0 0 8px;color:#143e57}.research-final p{margin:5px 0 12px;color:#314e60}.research-final small{display:block;color:#476374;font-size:13px}
 .rf-menu{display:flex;gap:8px;flex-wrap:wrap;border-bottom:1px solid #c5d6dc;margin:18px 0;padding-bottom:12px}.research-final button,.research-final select{font:inherit}.rf-menu button,.rf-switch button{border:1px solid #8fa8b4;background:white;color:#194353;border-radius:7px;padding:7px 13px;cursor:pointer}.research-final button[aria-pressed=true]{background:#154e60;color:white;border-color:#154e60}.research-final button:focus-visible{outline:3px solid #d78517;outline-offset:2px}.rf-values{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:10px;margin:14px 0}.rf-values article{background:#fff;border-top:4px solid #208078;padding:12px 15px;border-radius:4px}.rf-values b{display:block;color:#125b66;font-size:25px}.rf-five{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin:12px 0}.rf-five span{background:#e0ecef;padding:8px 1px;text-align:center;color:#284654;border-radius:5px;font-size:13px}.rf-five strong{display:block;font-size:clamp(15px,2vw,22px);color:#164154}.rf-five .rf-focus{background:#f9e5bb;color:#785015}.research-final [hidden]{display:none!important}.rf-foot{border-top:1px solid #bed2d9;margin-top:18px;padding-top:12px}.rf-switch{display:flex;gap:8px;flex-wrap:wrap}.research-final select{max-width:100%;background:white;padding:5px;color:#193e4e}.rf-reference{font-size:14px}
+.rf-stop-chart{max-width:980px;margin:16px 0 18px}.rf-stop-row{display:grid;grid-template-columns:5.3em minmax(0,1fr) 5.8em;align-items:center;gap:10px;margin:8px 0}.rf-stop-row b{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;color:#174858}.rf-track{height:14px;background:#e0e9ed;border-radius:2px;overflow:hidden}.rf-fill{display:block;height:100%;background:#638496}.rf-stop-row:last-child .rf-fill{background:#157b73}.rf-source{padding:8px 0;border-top:1px solid #c5d6dc}.rf-source summary{cursor:pointer;font-weight:650;color:#194857}.rf-source p{font-size:15px}.rf-source a{color:#075d70;text-decoration:underline}.rf-gap-note{padding:10px 14px;border-left:4px solid #16796e;background:#e3eeef}
 </style>
 <section class="research-final" id="research-final" aria-labelledby="rf-title">
  <h3 id="rf-title">六辆重卡，车距该留给谁？</h3>
  <p>团队基于寒路智行开展网联车队差异化车距研究。沿每对车的制动轨迹找到最大逼近量，加上 2 m 残余净距，再把额外空间分给恢复时最吃紧的车对。</p>
  <div class="rf-menu" aria-label="研究证据切换">
- <button type="button" data-rf="space" aria-pressed="true">车距与队长</button><button type="button" data-rf="risk" aria-pressed="false">定位接管车对</button><button type="button" data-rf="control" aria-pressed="false">同场比较算法</button><button type="button" data-rf="model" aria-pressed="false">模型如何核验</button>
+ <button type="button" data-rf="space" aria-pressed="true">车距与队长</button><button type="button" data-rf="risk" aria-pressed="false">定位接管车对</button><button type="button" data-rf="control" aria-pressed="false">同场比较算法</button><button type="button" data-rf="model" aria-pressed="false">停车距离与实测依据</button>
  </div>
  <div id="rf-space">
  <label>选择已验证工况 <select id="rf-road"><option value="wet">湿混凝土 · 60 km/h · 较强制动</option><option value="snow">压实雪 · 40 km/h · 温和制动</option><option value="ice">冰面 · 40 km/h · 温和制动</option></select></label>
@@ -165,21 +166,57 @@ body{background:radial-gradient(ellipse at 10% -10%,#20465a 0,transparent 38%),r
  <div id="rf-control" hidden><h4>相同的 15.67 m 车距，四种算法能否完成恢复？</h4><p>六车自主制动，干、湿混凝土各两条扰动，每个间隙固定 15.67 m。</p>
  <div class="rf-values"><article>改进 Santini<b>4/4 通过</b>两种路面均完成任务</article><article>原始 Santini 与 Ploeg<b>各 4 次超时</b>均未在期限内恢复</article><article>局部雷达控制<b>结果随路面改变</b>干路超时，湿路触发接管</article></div>
  <small>这是车距研究的自主制动试验。上方 FS_NORMAL_01 评测的是连续任务中的反馈控制与三类 MPC。来源：R9.8.3 表 2。</small></div>
- <div id="rf-model" hidden><h4>从独立参考解到公开实车记录</h4>
- <div class="rf-values"><article>计算实现<b>4/4 达标</b>一个解析子模型与三个完整模型固定输入例，均通过预设数值容差。</article><article>单车停车距离<b>RMSE 1.73 m</b>20 次留出湿路复测，模型低估 15 次，最大低估 3.14 m。</article><article>双车最大逼近量<b>40.86 / 41.38 m</b>同一场试验，前者由实测车速重建，后者由雷达读取。另两场间隙扩大时，重建末值低 3.97 m 和 4.53 m。</article></div>
- <small>比较覆盖数值实现、停车终点和双车相对运动。道路、车辆、制动策略和通信时延决定结论的适用范围。来源：平台 V01–V04，R9.8.3 §2.1–2.2、补充图 S4。</small></div>
+ <div id="rf-model" hidden><h4 id="braking-evidence">换一种路面，领车要走多远才能停下？</h4>
+ <p>40 t 参考车在均匀路面上从共同触发时刻制动至停稳。切换初速可读出四种路面的模型停车行程。</p>
+ <label>初始车速 <select id="rf-speed" aria-label="初始车速"></select> km/h</label>
+ <div class="rf-stop-chart" id="rf-stop-chart" aria-live="polite"></div>
+ <small>条长使用固定的 0–200 m 比例尺。数据来自团队研究补充表 S1 的 28 个速度与路面组合。</small>
+ <p class="rf-gap-note" id="rf-gap-note" aria-live="polite"></p>
+ <details class="rf-source"><summary>查看四种路面的实测来源与模型取值</summary>
+ <p><strong>干、湿混凝土。</strong> 美国 NHTSA 的 Class 8 牵引车组试验记录了每次制动的初速和停距。按路面拟合，车队仿真取胎组 1、2 汇总载荷后的轮端目标幅值上端，干路 6.39、湿路 5.33 m/s²。<a href="https://www.nhtsa.gov/sites/nhtsa.gov/files/812176-tirerollresistclass8tractrtrailrstopdistperfm.pdf" target="_blank" rel="noopener">NHTSA 报告附录 A</a></p>
+ <p><strong>压实雪。</strong> 加拿大 NRC 约 36.4 t 的牵引车组以名义 65 km/h 制动，两组轮胎平均停距分别为 57.5 和 65.4 m（图 23）。该试验为雪面制动量级提供参照。参考车停车表取恒定净减速度 3.0 m/s²，闭环仿真取轮端目标 2.92 m/s²。<a href="https://tc.canada.ca/sites/default/files/migrated/nrc_test_report_packed_snow_performance_eng.pdf" target="_blank" rel="noopener">NRC 压实雪报告</a></p>
+ <p><strong>预制冰。</strong> 2025 年芬兰 SafeTrucks 的 44 t 电动牵引车组以名义 80 km/h 在预制冰上两次停车，实测行程为 140 和 150 m。参考车停车表取恒定净减速度 2.0 m/s²，闭环仿真取轮端目标 1.92 m/s²。雪、冰来源车辆的质量、轮胎和试验条件各有差异，图中数值统一按参考车条件计算。<a href="https://www.preprints.org/manuscript/202610.2653/v1" target="_blank" rel="noopener">SafeTrucks 作者报告表 6</a></p>
+ </details>
+ <details class="rf-source"><summary>查看留出复测、GPS 和双车雷达验证</summary>
+ <div class="rf-values"><article>单车湿路停车<b>RMSE 1.73 m</b>胎组 1 拟合得到湿路幅值 5.00 m/s²。在另行留出的 20 次复测中，15 次低估，最大低估 3.14 m。另一项跨胎组验证中，停距包络覆盖 117/120 个留出端点。</article><article>制动过程速度<b>0.13–0.67 m/s</b>剑桥全尺寸重车试验的 6 条 GPS 曲线各用前 75% 拟合、后 25% 检验，数值为末段速度 RMSE。<a href="https://doi.org/10.17863/CAM.69067" target="_blank" rel="noopener">剑桥数据档案</a></article><article>双车最大逼近量<b>40.86 / 41.38 m</b>Scania 双车试验中，后车较快时，按实测车速重建与雷达读取的结果。另两场间隙扩大时，重建末值低 3.97 和 4.53 m。<a href="https://doi.org/10.1016/j.conengprac.2013.11.003" target="_blank" rel="noopener">双车试验图 6</a></article></div>
+ <small>数值实现另外通过 V01–V04 四个固定输入的独立参考对照。实车误差见团队研究 §2.1–2.2、补充表 S1a 和图 S4。</small>
+ </details></div>
  <div class="rf-foot"><p><strong>一份离线网页，两种用法。</strong>课堂上切换工况，比较车距该留给哪对车。算法研发与商用车测试团队可用同一套 Benchmark 固定输入，对新版控制器复查服务完成、净距余量和计算耗时。</p>
  <small>演示平台采用单文件 HTML，支持离线使用。团队计划在第一篇论文见刊后公开可组合任务 Benchmark 源码。本作品在指导教师承担的国家自然科学基金项目指导与支持下完成。</small></div>
 </section>
 <script>
 (()=>{
  const block=document.getElementById('research-final'), get=k=>document.getElementById('rf-'+k);
+ const stopGrid={"40":{"distances":["13.14","15.05","21.13","31.42"],"relay":"3.12"},"50":{"distances":["19.46","22.42","32.84","48.92"],"relay":"3.39"},"60":{"distances":["26.98","31.21","47.13","70.28"],"relay":"3.67"},"70":{"distances":["35.67","41.40","63.99","95.49"],"relay":"3.95"},"80":{"distances":["45.53","52.98","83.42","124.57"],"relay":"4.23"},"90":{"distances":["56.56","65.96","105.42","157.50"],"relay":"4.50"},"100":{"distances":["68.74","80.31","129.99","194.29"],"relay":"4.78"}};
+ const speedInput=get('speed'),chart=get('stop-chart');
+ for(const key of Object.keys(stopGrid))speedInput.add(new Option(key,key));
+ const rows=['干混凝土','湿混凝土','压实雪','预制冰'].map(label=>{
+   const row=document.createElement('div');row.className='rf-stop-row';
+   const name=document.createElement('span');name.textContent=label;
+   const track=document.createElement('span');track.className='rf-track';track.setAttribute('aria-hidden','true');
+   const fill=document.createElement('span');fill.className='rf-fill';track.append(fill);
+   const num=document.createElement('b');row.append(name,track,num);chart.append(row);return {fill,num};
+ });
+ function updateStops(){
+   const {distances,relay}=stopGrid[speedInput.value];
+   rows.forEach(({fill,num},i)=>{fill.style.width=Number(distances[i])/2+'%';num.textContent=distances[i]+' m'});
+   get('gap-note').textContent='同速、同路面且制动响应相同，后车若晚 0.10 s 制动，最大逼近量约为 '+(Number(speedInput.value)/3.6*.1).toFixed(2)+' m。加上 2 m 残余净距，向上取整到厘米，每对车所需的初始净距为 '+relay+' m。遇到局部冰斑，平台按各车轨迹重新求最大逼近量。';
+ }
+ speedInput.value='60';updateStops();speedInput.addEventListener('change',updateStops);
  const roads={wet:['33.35','23.35','10.00','改进 Santini 预览头车当前指令。五个初始间隙依次为 7.30、4.20、3.83、4.02、4.00 m，两条确认扰动均满足停车与恢复判据。'],snow:['19.60','17.60','2.00','压实雪面，六车以 40 km/h 行驶。采用跨路面共享权重，17.60 m 的布局通过两条温和扰动。'],ice:['20.60','17.60','3.00','冰面，六车以 40 km/h 行驶。共享权重的 17.60 m 布局通过两条温和扰动，16.60 m 时第二条扰动在第 1、2 车之间触发拒绝。']};
  function road(){const [a,b,c,d]=roads[get('road').value];get('equal').textContent=a+' m';get('weighted').textContent=b+' m';get('gain').textContent=c+' m';get('explain').textContent=d}
  function layout(n){const gaps=n?[8.75,4.41,3.90,4.16,4.13]:[8.75,4.15,4.15,4.15,4.15];get('five').replaceChildren(...gaps.map((g,i)=>{let el=document.createElement('span');el.className=i===1?'rf-focus':'';el.append((i+1)+'→'+(i+2));let v=document.createElement('strong');v.textContent=g.toFixed(2);el.append(v);return el}));get('outcome').textContent=n?'26 cm 分给第 2、3 车，另 1 cm 分给第 4、5 车。两条工况均完成恢复。':'两条工况均在 2.50 s 由第 2、3 车之间触发接管停车，执行停车仍保留 2 m。';block.querySelectorAll('[data-layout]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.layout)===n)))}
  block.querySelectorAll('[data-rf]').forEach(b=>b.addEventListener('click',()=>block.querySelectorAll('[data-rf]').forEach(a=>{const active=a===b;get(a.dataset.rf).hidden=!active;a.setAttribute('aria-pressed',String(active))})));
  block.querySelectorAll('[data-layout]').forEach(b=>b.addEventListener('click',()=>layout(Number(b.dataset.layout))));
  get('road').addEventListener('change',road);road();layout(0);
+ function openBrakingEvidence(){
+   if(location.hash!=='#braking-evidence')return;
+   document.querySelector('.flow-nav [data-step="3"]').click();
+   block.querySelector('[data-rf="model"]').click();
+   document.getElementById('braking-evidence').scrollIntoView();
+ }
+ window.addEventListener('DOMContentLoaded',openBrakingEvidence);
+ window.addEventListener('hashchange',openBrakingEvidence);
 })();
 </script>
 <div class="flow-actions"><p>进一步查看两组冰斑布局和全过程净距轨迹。</p><div class="button-row"><button class="secondary-action" data-step="2">← 返回任务</button><button class="primary-action" id="open-diagnostic">查看冰斑风险曲线 ↓</button></div></div></section>
