@@ -255,4 +255,67 @@ body{background:radial-gradient(ellipse at 10% -10%,#20465a 0,transparent 38%),r
  renderTasks();go(1);
 })();
 </script>
+<style>
+#talk-start,#talk-next,#talk-back,#talk-exit{font:600 15px/1.35 "Microsoft YaHei",sans-serif;border-radius:8px;cursor:pointer;padding:9px 15px}
+#talk-start,#talk-next{background:#abebe0;color:#102f3b;border:1px solid #a2dfd5}
+#talk-back,#talk-exit{background:transparent;color:#e4f5f5;border:1px solid #64838f}
+#talk-back:disabled{opacity:.4;cursor:default}#talk-nav[hidden],#talk-end[hidden]{display:none!important}
+#talk-nav{position:fixed;z-index:10000;left:0;right:0;bottom:0;background:#102c39;color:#fff;border-top:2px solid #77d1c8;padding:10px clamp(10px,4vw,70px);display:flex;align-items:center;gap:12px;box-shadow:0 -4px 20px #09252f30}
+#talk-label{flex:1;font:600 clamp(15px,1.3vw,20px)/1.4 "Microsoft YaHei",sans-serif}
+body[data-talk]{padding-bottom:88px}body[data-talk] .flow-head,body[data-talk] .flow-actions,body[data-talk] .platform-foot,body[data-talk] .modal-note,body[data-talk] #talk-start,body[data-talk] .rf-foot,body[data-talk] .rf-menu{display:none!important}
+body[data-talk="0"] .scene-presets,body[data-talk="0"] .preset-caption{display:none}
+body[data-talk="2"] #research-final,body[data-talk="3"] #stage-evaluation>.comparison,body[data-talk="4"] #stage-evaluation>.comparison,body[data-talk="5"] #stage-evaluation>.comparison{display:none}
+body[data-talk] #platform{padding-bottom:24px}
+body[data-talk="6"] .flow-panel{display:none!important}
+#talk-end{max-width:960px;margin:44px auto 20px;padding:32px;background:#eef6f5;color:#123849;border-radius:14px;font:19px/1.65 "Microsoft YaHei",sans-serif}
+#talk-end h2{margin:0 0 14px;font-size:clamp(23px,3.1vw,40px)}#talk-end p{margin:12px 0}
+@media(max-width:650px){#talk-nav{gap:5px;padding:8px 5px;flex-wrap:wrap}#talk-label{flex-basis:100%}#talk-next,#talk-back,#talk-exit{padding:6px 10px}body[data-talk]{padding-bottom:108px}#talk-end{padding:18px}}
+</style>
+<section id="talk-end" hidden><h2>两项在投研究，共用一套测试平台</h2>
+<p><strong>连续任务评测。</strong> 六车全部到达，四种控制方法完成服务窗口的数量却分别为 4、0、3、3 个。高频 MPC 的最小采样余量为 −10.08 m。</p>
+<p><strong>差异化车距。</strong> 在两条湿路确认工况下，按车对分配余量，六车初始编队缩短 10 m。固定总长的另一组留出工况进一步定位到第 2、3 车之间。</p>
+<p>高校可以复核误差、接入新的控制方法。企业可以固定一条冬季线路，重复测试软件更新前后的服务、余量和计算耗时。连续任务 Benchmark 源码计划在第一篇论文见刊后公开。</p>
+<small>国家自然科学基金面上项目《安全行驶条件下自动驾驶货车编队优化》（No. 72571121，2026.01—2029.12）指导与支持。</small></section>
+<nav id="talk-nav" hidden aria-label="答辩演示翻页"><span id="talk-label" aria-live="polite"></span><button id="talk-back" type="button">上一步</button><button id="talk-next" type="button">下一步</button><button id="talk-exit" type="button">退出导览</button></nav>
+<script>
+(()=>{
+ const get=id=>document.getElementById(id),nav=get('talk-nav'),end=get('talk-end');
+ const names=['生成甘肃隧道出口冰斑场景','从描述生成连续任务','研究一｜同工况比较四种控制器','研究二｜按车对分配停车余量','固定总间隙，查找接管车对','重分配 27 cm，复查两条留出工况','研究成果与回归用例'];
+ let step=-1, savedHash='';
+ function move(n){
+   if(n<0||n>=names.length)return;
+   step=n;document.body.dataset.talk=String(n);nav.hidden=false;end.hidden=n!==6;
+   const click=selector=>document.querySelector(selector).click();
+   let focus;
+   if(n===0){
+     click('.flow-nav [data-step="1"]');click('.scene-preset[data-scenario="tunnel"]');click('#build-scenario');focus=get('stage-scene');
+   } else if(n===1){
+     click('#next-tasks');focus=get('stage-tasks');
+   } else if(n<=5){
+     click('.flow-nav [data-step="3"]');
+     if(n===2){focus=document.querySelector('#stage-evaluation .comparison')}
+     if(n===3){click('[data-rf="space"]');get('rf-road').value='wet';get('rf-road').dispatchEvent(new Event('change'));focus=get('research-final')}
+     if(n===4||n===5){click('[data-rf="risk"]');click('[data-layout="'+(n-4)+'"]');focus=get('research-final')}
+   } else {focus=end}
+   get('talk-label').textContent=(n+1)+' / '+names.length+'　'+names[n];get('talk-back').disabled=n===0;
+   get('talk-next').textContent=n===6?'结束导览':n===4?'重分配 27 cm →':'下一步 →';
+   focus.scrollIntoView({behavior:'instant',block:'start'});
+ }
+ function start(){if(step<0)savedHash=location.hash;if(location.hash!=='#defense')history.replaceState(null,'','#defense');move(0)}
+ function exit(){step=-1;delete document.body.dataset.talk;nav.hidden=true;end.hidden=true;history.replaceState(null,'',location.pathname+location.search+(savedHash==='#defense'?'':savedHash));document.querySelector('.flow-nav [data-step="1"]').click();get('talk-start').focus({preventScroll:true})}
+ document.querySelector('#platform').append(end);
+ const btn=document.createElement('button');btn.id='talk-start';btn.type='button';btn.textContent='进入答辩演示';document.querySelector('.platform-header').append(btn);
+ btn.addEventListener('click',start);get('talk-back').addEventListener('click',()=>move(step-1));get('talk-exit').addEventListener('click',exit);
+ get('talk-next').addEventListener('click',()=>step===6?exit():move(step+1));
+ document.addEventListener('keydown',e=>{
+   if(step<0||e.altKey||e.ctrlKey||e.metaKey||e.target.closest('textarea,input,select,[contenteditable="true"]'))return;
+   if(e.key==='ArrowRight'&&step<6){e.preventDefault();move(step+1)}
+   if(e.key==='ArrowLeft'&&step>0){e.preventDefault();move(step-1)}
+   if(e.key==='Escape'){e.preventDefault();exit()}
+ });
+ function fromURL(){if(location.hash==='#defense')start()}
+ window.addEventListener('hashchange',fromURL);fromURL();
+})();
+</script>
+
 </body></html>
